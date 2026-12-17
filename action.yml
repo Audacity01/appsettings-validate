@@ -1,0 +1,74 @@
+name: AppSettings Validate
+description: Check appsettings.json and other .NET config files as .NET reads them, with pull request annotations. Powered by devkit.
+author: Vaibhav Joshi
+
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  files:
+    description: >-
+      Paths or globs of the files to check, relative to the workspace and separated by commas or new lines. Globs use
+      git's rules (** spans directories) and ignore case. A path or glob that matches no file fails the step.
+    required: false
+    default: '**/appsettings*.json'
+  env-layers:
+    description: >-
+      true to also report keys in an appsettings.{Environment}.json that the appsettings.json beside it does not have,
+      such as a misspelt override, which leaves the base value in effect.
+    required: false
+    default: 'false'
+  gitignore:
+    description: true to skip files that .gitignore files exclude; false to check them too.
+    required: false
+    default: 'true'
+  fail-on:
+    description: >-
+      error to fail the step when a problem is found; none to report problems as annotations and pass. A path that
+      matches no file, or a file that cannot be read, fails the step either way.
+    required: false
+    default: error
+  devkit-version:
+    description: >-
+      The devkit-cli version to run. Installed from nuget.org when the runner has a .NET 10 or newer SDK; otherwise
+      the native binary of that devkit release is downloaded and checked against the release's SHA256SUMS.
+    required: false
+    default: 1.3.0-rc.1
+  nuget-source:
+    description: >-
+      For testing this action only: an extra NuGet source (a feed URL or a local folder) to install devkit-cli from.
+      Leave it empty.
+    required: false
+    default: ''
+
+outputs:
+  problems:
+    description: The number of problems found (each one is also an annotation).
+    value: ${{ steps.check.outputs.problems }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install devkit
+      id: install
+      shell: bash
+      env:
+        DEVKIT_VERSION: ${{ inputs.devkit-version }}
+        DEVKIT_NUGET_SOURCE: ${{ inputs.nuget-source }}
+        DEVKIT_INSTALL_METHOD: auto
+        DEVKIT_RELEASE_BASE_URL: https://github.com/Audacity01/devkit/releases/download
+      run: bash "$GITHUB_ACTION_PATH/scripts/install-devkit.sh"
+
+    - name: Check config files
+      id: check
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        DEVKIT_EXE: ${{ steps.install.outputs.path }}
+        DEVKIT_DOTNET_ROOT: ${{ steps.install.outputs.dotnet-root }}
+        DEVKIT_FILES: ${{ inputs.files }}
+        DEVKIT_ENV_LAYERS: ${{ inputs.env-layers }}
+        DEVKIT_GITIGNORE: ${{ inputs.gitignore }}
+        DEVKIT_FAIL_ON: ${{ inputs.fail-on }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/check.sh"
