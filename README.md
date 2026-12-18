@@ -8,8 +8,9 @@ annotation on the line of each problem in the pull request. It runs
 [`devkit config check`](https://github.com/Audacity01/devkit/blob/main/docs/config-check.md), with the same rules on
 Linux, Windows and macOS runners.
 
-> **Status: not released yet.** `v1` will be tagged when devkit-cli 1.3.0 is on nuget.org; until then `@v1` in the
-> examples below does not resolve. CI tests the action on every push against devkit's main branch.
+> **Status: preview, `v0.1.0`.** It runs devkit-cli 1.3.0-rc.1 from nuget.org. `v1.0.0` and the moving `v1` tag follow
+> devkit-cli 1.3.0 (planned for 2027-01-12); until then use `@v0.1.0`. CI tests the action on every push against
+> devkit's main branch.
 
 ## What it catches
 
@@ -37,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: Audacity01/appsettings-validate@v1
+      - uses: Audacity01/appsettings-validate@v0.1.0
         with:
           env-layers: true
 ```
@@ -52,7 +53,7 @@ src/Api/appsettings.Production.json:5:3: duplicate-key: A duplicate key 'Allowed
 To check more files, list them; each path or glob must match at least one file:
 
 ```yaml
-      - uses: Audacity01/appsettings-validate@v1
+      - uses: Audacity01/appsettings-validate@v0.1.0
         with:
           files: |
             src/**/appsettings*.json
@@ -102,7 +103,7 @@ strict JSON with a check for repeated property names. The
 - Inputs reach the scripts through `env:`; no input is ever expanded inside shell code.
 - devkit reads only the files it checks and makes no network calls. The action's only network access is the install
   above.
-- For supply-chain safety, pin the action to a full commit SHA, as `uses: Audacity01/appsettings-validate@<sha> # v1`,
+- For supply-chain safety, pin the action to a full commit SHA, as `uses: Audacity01/appsettings-validate@<sha> # v0.1.0`,
   and let Dependabot update it.
 - Report a vulnerability privately: see [SECURITY.md](SECURITY.md).
 
